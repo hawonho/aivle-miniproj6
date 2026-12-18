@@ -91,7 +91,7 @@ function MyPage({ user, onUpdate, onLogout }) {
 
     const profileBusy = profileLoading || loading !== null;
     const profileSrc = profileImageUrl
-        ? `http://localhost:8080${profileImageUrl}`
+        ? `/api${profileImageUrl}`
         : null;
 
     // 입력값 변경
@@ -554,7 +554,7 @@ function MyPage({ user, onUpdate, onLogout }) {
                                                     book.coverImageUrl.startsWith(
                                                         "/images/covers/"
                                                     )
-                                                        ? `http://localhost:8080${book.coverImageUrl}`
+                                                        ? `/api${book.coverImageUrl}`
                                                         : book.coverImageUrl
                                                 }
                                                 alt={book.title}

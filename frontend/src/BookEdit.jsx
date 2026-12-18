@@ -374,7 +374,7 @@ function BookEdit() {
                             <img
                                 src={
                                     book.coverImageUrl.startsWith("/images/covers/")
-                                        ? `http://localhost:8080${book.coverImageUrl}`
+                                        ? `/api${book.coverImageUrl}`
                                         : book.coverImageUrl
                                 }
                                 alt="미리보기"

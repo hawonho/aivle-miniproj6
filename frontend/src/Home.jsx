@@ -125,7 +125,7 @@ function Home({ searchKeyword }) {
       try {
 
         const response = await fetch(
-          "http://localhost:8080/reviews/counts"
+            "/api/reviews/counts" //"http://localhost:8080/reviews/counts"
         );
 
         if (!response.ok) {
@@ -276,7 +276,7 @@ function Home({ searchKeyword }) {
                 <img
                   src={
                     book.coverImageUrl.startsWith("/images/covers/")
-                      ? `http://localhost:8080${book.coverImageUrl}`
+                      ? `/api${book.coverImageUrl}`
                       : book.coverImageUrl
                   }
                   alt={book.title}
@@ -312,7 +312,7 @@ function Home({ searchKeyword }) {
               style={{
                 backgroundImage: `url("${
                   book.coverImageUrl.startsWith("/images/covers/")
-                    ? `http://localhost:8080${book.coverImageUrl}`
+                    ? `/api${book.coverImageUrl}`
                     : book.coverImageUrl
                 }")`
               }}

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/auth";
+const API_URL = "/api/auth"; //"http://localhost:8080/auth";
 
 // =========================
 // 로그인

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/reviews";
+const API_URL = "/api/reviews"; //"http://localhost:8080/reviews";
 
 // 리뷰 조회
 export async function getReviews(bookId) {

@@ -215,7 +215,7 @@ function BookContent({ user }) {
                         <img
                             src={
                                 book.coverImageUrl.startsWith("/images/covers/")
-                                    ? `http://localhost:8080${book.coverImageUrl}`
+                                    ? `/api${book.coverImageUrl}`
                                     : book.coverImageUrl
                             }
                             alt={`${book.title} 표지`}

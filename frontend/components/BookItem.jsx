@@ -21,7 +21,7 @@ function BookItem({id, title, author, content, coverImageUrl, recommend}) {
                 <img
                   src={
                           coverImageUrl?.startsWith("/images/covers/")
-                              ? `http://localhost:8080${coverImageUrl}`
+                              ? `/api${coverImageUrl}`
                               : coverImageUrl
                       }
                   alt={title}

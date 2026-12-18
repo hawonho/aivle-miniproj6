@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/bookmarks";
+const API_URL = "/api/bookmarks"; //"http://localhost:8080/bookmarks";
 
 export async function getBookmarks() {
     const response = await fetch(API_URL, {
