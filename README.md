@@ -1,4 +1,5 @@
 # GenieLibrary
+<!-- QA: verify the GenieLibrary CI push trigger with a README change. -->
 Genie Library - React &amp; Spring Boot
 
 > KT AIVLE School 10기 AI 트랙
