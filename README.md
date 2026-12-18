@@ -1,5 +1,5 @@
 # GenieLibrary
-<!-- QA: verify the GenieLibrary CI push trigger using default change detection. -->
+<!-- QA: verify GenieLibrary CI after GitHub App authorization. -->
 Genie Library - React &amp; Spring Boot
 
 > KT AIVLE School 10기 AI 트랙
