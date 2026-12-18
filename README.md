@@ -863,3 +863,7 @@ CSS 디자인을 통해 UI/UX를 개선하였습니다.
 - 400 및 404 예외 응답 규격 확인
 - 사용자별 Backend 접근 권한 검증 여부 확인
 
+
+
+## CI Pipeline
+- AWS CodePipeline 및 CodeBuild 자동 빌드 테스트
