@@ -1,26 +1,50 @@
+# =========================
 # Frontend
+# =========================
 frontend/node_modules/
 frontend/dist/
-frontend/.env
-frontend/.env.*
 
-# IDE
+# =========================
+# Backend (Spring Boot)
+# =========================
+backend/Bookapp/.gradle/
+backend/Bookapp/build/
+
+# =========================
+# 환경변수 및 민감정보
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# IDE 개인 설정
+# =========================
 .idea/
-
-# H2 database
-data/*.mv.db
-data/*.trace.db
-backend/Bookapp/data/*.mv.db
-backend/Bookapp/data/*.trace.db
-
-# VS Code 개인 설정
 .vscode/
+*.iml
 
-# 로컬 DB
-/data/*.mv.db
-/data/*.trace.db
+# =========================
+# H2 Database
+# =========================
+*.mv.db
+*.trace.db
+*.lock.db
 
-# 로컬 이미지
+# 초기 데이터베이스는 제외하지 않음
+!/seed/genielibrary.mv.db
+
+# =========================
+# 로컬 이미지 저장 폴더
+# =========================
 /uploads/covers/
+/data/profiles/
+/backend/Bookapp/uploads/covers/
+/backend/Bookapp/data/profiles/
+
+# =========================
+# 로그 파일
+# =========================
+*.log
 
 # 초기 데이터는 seed 폴더에서 별도로 관리
