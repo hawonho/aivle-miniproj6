@@ -1,0 +1,34 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      java: corretto17
+      nodejs: 22
+
+  pre_build:
+    commands:
+      - echo Starting preparation
+      - cd frontend
+      - npm ci
+      - cd ../backend/Bookapp
+      - chmod +x gradlew
+      - cd ../..
+
+  build:
+    commands:
+      - echo Starting frontend build
+      - cd frontend
+      - npm run build
+      - cd ../backend/Bookapp
+      - ./gradlew test bootJar
+      - cd ../..
+
+  post_build:
+    commands:
+      - echo Build finished
+
+artifacts:
+  files:
+    - 'frontend/dist/**/*'
+    - 'backend/Bookapp/build/libs/*.jar'
