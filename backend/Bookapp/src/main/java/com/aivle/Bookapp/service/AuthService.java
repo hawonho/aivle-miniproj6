@@ -28,6 +28,8 @@ import java.nio.file.Paths;
 import java.util.Iterator;
 import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Value;
+
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -36,11 +38,22 @@ public class AuthService {
     private final PasswordService passwordService;
     private final TokenService tokenService;
 
-    // 프로필 이미지 저장 경로
+    /*// 프로필 이미지 저장 경로
     private static final Path PROFILE_DIR =
             Paths.get("data", "profiles")
                     .toAbsolutePath()
-                    .normalize();
+                    .normalize();*/
+
+    // 프로필 이미지 저장 경로
+    @Value("${app.profile-upload-dir:./data/profiles}")
+    private String profileUploadDir;
+
+    // 환경별 프로필 이미지 저장 경로 반환
+    private Path getProfileDir() {
+        return Paths.get(profileUploadDir)
+                .toAbsolutePath()
+                .normalize();
+    }
 
     private static final String PROFILE_URL =
             "/images/profiles/";
@@ -310,7 +323,7 @@ public class AuthService {
 
                 BufferedImage image = reader.read(0);
 
-                // 저장 폴더 생성
+                /*// 저장 폴더 생성
                 Files.createDirectories(PROFILE_DIR);
 
                 // 중복되지 않는 파일명 생성
@@ -318,6 +331,19 @@ public class AuthService {
                         UUID.randomUUID() + ".png";
 
                 target = PROFILE_DIR.resolve(filename)
+                        .normalize();*/
+
+                // 환경별 저장 경로 가져오기
+                Path profileDir = getProfileDir();
+
+                // 저장 폴더 생성
+                Files.createDirectories(profileDir);
+
+                // 중복되지 않는 파일명 생성
+                String filename =
+                        UUID.randomUUID() + ".png";
+
+                target = profileDir.resolve(filename)
                         .normalize();
 
                 // 검증된 이미지를 PNG로 다시 저장
@@ -417,10 +443,19 @@ public class AuthService {
             return;
         }
 
-        Path filePath =
+        /*Path filePath =
                 PROFILE_DIR.resolve(filename).normalize();
 
         if (!PROFILE_DIR.equals(filePath.getParent())) {
+            return;
+        }*/
+
+        Path profileDir = getProfileDir();
+
+        Path filePath =
+                profileDir.resolve(filename).normalize();
+
+        if (!profileDir.equals(filePath.getParent())) {
             return;
         }
 

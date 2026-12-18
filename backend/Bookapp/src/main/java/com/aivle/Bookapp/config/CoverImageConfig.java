@@ -23,6 +23,10 @@ public class CoverImageConfig implements WebMvcConfigurer {
 
         String location = directory.toUri().toString();
 
+        if (!location.endsWith("/")) {
+            location += "/";
+        }
+
         registry.addResourceHandler("/images/covers/**")
                 .addResourceLocations(location);
     }
