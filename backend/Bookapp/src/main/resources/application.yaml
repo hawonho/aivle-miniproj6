@@ -5,21 +5,15 @@ spring:
   application:
     name: genielibrary
 
+  profiles:
+    default: local
+
   datasource:
     driver-class-name: org.h2.Driver
-    url: jdbc:h2:file:./data/genielibrary
-    username: aivle
-    password: 202610
-
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
 
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
 
   # 파일 업로드 설정
   servlet:

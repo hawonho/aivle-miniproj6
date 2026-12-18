@@ -1,0 +1,19 @@
+server:
+  address: 127.0.0.1
+
+spring:
+  datasource:
+    url: jdbc:h2:file:/var/lib/genielibrary/data/genielibrary
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    show-sql: false
+
+app:
+  cover-upload-dir: /var/lib/genielibrary/uploads/covers
+  profile-upload-dir: /var/lib/genielibrary/data/profiles

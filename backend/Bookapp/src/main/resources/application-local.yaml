@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/genielibrary
+    username: ${DB_USERNAME:aivle}
+    password: ${DB_PASSWORD}
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    show-sql: true
+
+app:
+  cover-upload-dir: ./uploads/covers
+  profile-upload-dir: ./data/profiles
