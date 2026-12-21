@@ -1,0 +1,4 @@
+# EC2(리눅스)에서 실행되는 파일은 Windows에서 커밋해도 LF 로 고정
+*.sh         text eol=lf
+appspec.yml  text eol=lf
+buildspec.yml text eol=lf

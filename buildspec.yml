@@ -32,3 +32,5 @@ artifacts:
   files:
     - 'frontend/dist/**/*'
     - 'backend/Bookapp/build/libs/*.jar'
+    - 'appspec.yml'
+    - 'scripts/**/*'
