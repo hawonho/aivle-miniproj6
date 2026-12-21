@@ -49,19 +49,27 @@ mkdir -p "$DATA_DIR/data/profiles"     # H2 DB 파일, 프로필 이미지
 mkdir -p "$DATA_DIR/uploads/covers"    # 표지 이미지
 chown -R genie:genie "$DATA_DIR"       # 하위 폴더까지 전부 genie 소유로
 
-
 # ===== 4. 환경 변수 파일(app.env) 만들기 =====
-echo "[4] 환경 변수 파일 확인"
-if [ -f "$ENV_FILE" ]; then
-  echo "    이미 있으므로 그대로 둠"
-else
-  echo "    없으므로 새로 만듦"
-  RANDOM_PASSWORD=$(openssl rand -hex 24)
-  echo "DB_USERNAME=genie"               >  "$ENV_FILE"   # > : 새로 쓰기
-  echo "DB_PASSWORD=$RANDOM_PASSWORD"    >> "$ENV_FILE"   # >> : 이어 쓰기
-fi
+# RDS 접속 정보를 Secrets Manager(genie/db)에서 읽어 매 배포마다 새로 씀
+echo "[4] Secrets Manager 에서 DB 정보 읽기"
+
+DB_SECRET=$(aws secretsmanager get-secret-value \
+  --secret-id genie/db \
+  --region ap-northeast-2 \
+  --query SecretString \
+  --output text)
+
+DB_HOST=$(echo "$DB_SECRET" | jq -er .host)
+DB_USERNAME=$(echo "$DB_SECRET" | jq -er .username)
+DB_PASSWORD=$(echo "$DB_SECRET" | jq -er .password)
+
+echo "DB_HOST=$DB_HOST"            >  "$ENV_FILE"   # > : 새로 쓰기
+echo "DB_USERNAME=$DB_USERNAME"    >> "$ENV_FILE"   # >> : 이어 쓰기
+echo "DB_PASSWORD=$DB_PASSWORD"    >> "$ENV_FILE"   # >> : 이어 쓰기
+echo "    접속 대상: $DB_HOST"       # 비밀번호는 로그에 찍지 않음
+
 chown root:root "$ENV_FILE"
-chmod 600 "$ENV_FILE"                  # root 만 읽고 쓸 수 있게 (비밀번호가 들어 있으므로)
+chmod 600 "$ENV_FILE"               # root 만 읽고 쓸 수 있게 (비밀번호가 들어 있으므로)
 
 
 # ===== 5. JWT 실행 스크립트 설치 =====
