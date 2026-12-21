@@ -1,9 +1,5 @@
 version: 0.2
 
-env:
-  secrets-manager:
-    JWT_SECRET: "genie/prod/jwt:JWT_SECRET"
-
 phases:
   install:
     runtime-versions:

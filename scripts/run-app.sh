@@ -1,4 +1,3 @@
-
 #!/bin/bash
 set -euo pipefail
 
@@ -12,7 +11,7 @@ JWT_SECRET=$(aws secretsmanager get-secret-value \
 
 KEY_LENGTH=$(printf '%s' "$JWT_SECRET" | base64 -d | wc -c)
 
-if [ "$KEY_LENGTH" -ne 32 ]; then
+if [ "$KEY_LENGTH" -lt 32 ]; then
     echo "ERROR: Invalid JWT secret length."
     exit 1
 fi
