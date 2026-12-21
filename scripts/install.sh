@@ -10,7 +10,6 @@ set -e
 # ===== 0. 자주 쓰는 경로를 변수로 =====
 APP_DIR="/opt/genielibrary"              # 앱 폴더 (사용자 데이터가 만든 곳)
 RELEASE_DIR="/opt/genielibrary/release"  # CodeDeploy가 JAR을 넣은 곳 (appspec destination)
-DATA_DIR="/var/lib/genielibrary"         # application-prod.yaml 이 쓰는 데이터 폴더
 ENV_FILE="/opt/genielibrary/app.env"     # systemd가 읽는 환경 변수 파일
 
 
@@ -42,12 +41,8 @@ chown genie:genie "$APP_DIR/app.jar"   # 소유자를 genie 로
 chmod 644 "$APP_DIR/app.jar"           # 소유자는 읽기/쓰기, 나머지는 읽기만
 
 
-# ===== 3. 데이터 폴더 만들기 =====
-# 추후 RDS, S3로 전환 이후 삭제
-echo "[3] 데이터 폴더 준비"
-mkdir -p "$DATA_DIR/data/profiles"     # H2 DB 파일, 프로필 이미지
-mkdir -p "$DATA_DIR/uploads/covers"    # 표지 이미지
-chown -R genie:genie "$DATA_DIR"       # 하위 폴더까지 전부 genie 소유로
+# ===== 3. (삭제) 데이터 폴더 만들기 =====
+# DB는 RDS, 이미지는 S3로 전환되어 인스턴스에 데이터 폴더가 필요 없음
 
 # ===== 4. 환경 변수 파일(app.env) 만들기 =====
 # RDS 접속 정보를 Secrets Manager(genie/db)에서 읽어 매 배포마다 새로 씀

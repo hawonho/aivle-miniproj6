@@ -25,3 +25,8 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
   expiration: 3600
+
+# 이미지 저장소: local(디스크, 기본값) / s3(운영)
+app:
+  storage:
+    type: local

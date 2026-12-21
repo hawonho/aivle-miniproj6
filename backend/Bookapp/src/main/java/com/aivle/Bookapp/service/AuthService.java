@@ -21,14 +21,13 @@ import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Iterator;
 import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.aivle.Bookapp.exception.ImageStorageException;
+import com.aivle.Bookapp.repository.ImageStorage;
 
 @Service
 @RequiredArgsConstructor
@@ -44,16 +43,8 @@ public class AuthService {
                     .toAbsolutePath()
                     .normalize();*/
 
-    // 프로필 이미지 저장 경로
-    @Value("${app.profile-upload-dir:./data/profiles}")
-    private String profileUploadDir;
-
-    // 환경별 프로필 이미지 저장 경로 반환
-    private Path getProfileDir() {
-        return Paths.get(profileUploadDir)
-                .toAbsolutePath()
-                .normalize();
-    }
+    // 프로필 이미지 저장소 (로컬: 디스크, 운영: S3)
+    private final ImageStorage imageStorage;
 
     private static final String PROFILE_URL =
             "/images/profiles/";
@@ -265,7 +256,7 @@ public class AuthService {
         }
 
         String oldImageUrl = user.getProfileImageUrl();
-        Path target = null;
+        String savedKey = null;
         String imageUrl;
 
         try (
@@ -333,29 +324,27 @@ public class AuthService {
                 target = PROFILE_DIR.resolve(filename)
                         .normalize();*/
 
-                // 환경별 저장 경로 가져오기
-                Path profileDir = getProfileDir();
-
-                // 저장 폴더 생성
-                Files.createDirectories(profileDir);
-
                 // 중복되지 않는 파일명 생성
                 String filename =
                         UUID.randomUUID() + ".png";
 
-                target = profileDir.resolve(filename)
-                        .normalize();
+                // 검증된 이미지를 PNG로 다시 변환 (메모리)
+                ByteArrayOutputStream out =
+                        new ByteArrayOutputStream();
 
-                // 검증된 이미지를 PNG로 다시 저장
-                if (!ImageIO.write(
-                        image,
-                        "png",
-                        target.toFile()
-                )) {
+                if (!ImageIO.write(image, "png", out)) {
                     throw new IOException(
                             "이미지 변환 실패"
                     );
                 }
+
+                // 저장소에 저장 (key = images/profiles/{uuid}.png)
+                savedKey = PROFILE_URL.substring(1) + filename;
+                imageStorage.save(
+                        savedKey,
+                        out.toByteArray(),
+                        "image/png"
+                );
 
                 imageUrl = PROFILE_URL + filename;
 
@@ -363,9 +352,9 @@ public class AuthService {
                 reader.dispose();
             }
 
-        } catch (IOException e) {
+        } catch (IOException | ImageStorageException e) {
 
-            deleteFileQuietly(target);
+            deleteQuietly(savedKey);
 
             throw new ResponseStatusException(
                     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -374,7 +363,7 @@ public class AuthService {
 
         } catch (RuntimeException e) {
 
-            deleteFileQuietly(target);
+            deleteQuietly(savedKey);
             throw e;
         }
 
@@ -385,7 +374,7 @@ public class AuthService {
 
         } catch (RuntimeException e) {
 
-            deleteFileQuietly(target);
+            deleteQuietly(savedKey);
             throw e;
         }
 
@@ -450,31 +439,22 @@ public class AuthService {
             return;
         }*/
 
-        Path profileDir = getProfileDir();
-
-        Path filePath =
-                profileDir.resolve(filename).normalize();
-
-        if (!profileDir.equals(filePath.getParent())) {
-            return;
-        }
-
-        deleteFileQuietly(filePath);
+        deleteQuietly(PROFILE_URL.substring(1) + filename);
     }
 
     // 파일 삭제 실패 시 기존 회원 기능은 유지
-    private void deleteFileQuietly(Path path) {
+    private void deleteQuietly(String key) {
 
-        if (path == null) {
+        if (key == null) {
             return;
         }
 
         try {
-            Files.deleteIfExists(path);
+            imageStorage.delete(key);
 
-        } catch (IOException e) {
+        } catch (RuntimeException e) {
             System.err.println(
-                    "프로필 이미지 파일 삭제 실패: " + path
+                    "프로필 이미지 파일 삭제 실패: " + key
             );
         }
     }

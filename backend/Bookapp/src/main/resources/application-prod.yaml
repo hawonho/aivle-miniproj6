@@ -12,6 +12,9 @@ spring:
   jpa:
     show-sql: false
 
+# 이미지는 S3에 저장 (EC2 역할의 권한 사용)
 app:
-  cover-upload-dir: /var/lib/genielibrary/uploads/covers
-  profile-upload-dir: /var/lib/genielibrary/data/profiles
+  storage:
+    type: s3
+  s3:
+    bucket: genie-media

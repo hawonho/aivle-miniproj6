@@ -1,24 +1,23 @@
 package com.aivle.Bookapp.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.aivle.Bookapp.exception.ImageStorageException;
+import com.aivle.Bookapp.repository.ImageStorage;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Base64;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class CoverImageService {
 
-    @Value("${app.cover-upload-dir:./uploads/covers}")
-    private String uploadDir;
+    // 표지 이미지 저장소 (로컬: 디스크, 운영: S3)
+    private final ImageStorage imageStorage;
 
-    // Base64 이미지 → 실제 파일 저장
+    // Base64 이미지 → 저장소에 저장
     public String save(String imageData) {
 
         if (imageData == null || imageData.isBlank()) {
@@ -32,16 +31,20 @@ public class CoverImageService {
 
         String extension;
         String prefix;
+        String contentType;
 
         if (imageData.startsWith("data:image/webp;base64,")) {
             extension = ".webp";
             prefix = "data:image/webp;base64,";
+            contentType = "image/webp";
         } else if (imageData.startsWith("data:image/png;base64,")) {
             extension = ".png";
             prefix = "data:image/png;base64,";
+            contentType = "image/png";
         } else if (imageData.startsWith("data:image/jpeg;base64,")) {
             extension = ".jpg";
             prefix = "data:image/jpeg;base64,";
+            contentType = "image/jpeg";
         } else {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
@@ -62,29 +65,23 @@ public class CoverImageService {
                 );
             }
 
-            Path directory = Paths.get(uploadDir)
-                    .toAbsolutePath()
-                    .normalize();
-
-            Files.createDirectories(directory);
-
             String filename = UUID.randomUUID() + extension;
-            Path filePath = directory.resolve(filename);
 
-            Files.write(filePath, imageBytes);
+            // 저장소에 저장 (key = images/covers/{uuid}.png)
+            imageStorage.save("images/covers/" + filename, imageBytes, contentType);
 
             // DB에는 이미지 파일 경로만 저장
             return "/images/covers/" + filename;
 
+        } catch (ImageStorageException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.INTERNAL_SERVER_ERROR,
+                    "표지 이미지 저장에 실패했습니다."
+            );
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "올바르지 않은 이미지 데이터입니다."
-            );
-        } catch (IOException e) {
-            throw new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR,
-                    "표지 이미지 저장에 실패했습니다."
             );
         }
     }
