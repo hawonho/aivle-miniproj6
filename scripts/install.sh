@@ -63,4 +63,36 @@ fi
 chown root:root "$ENV_FILE"
 chmod 600 "$ENV_FILE"                  # root 만 읽고 쓸 수 있게 (비밀번호가 들어 있으므로)
 
+
+# ===== 5. JWT 실행 스크립트 설치 =====
+echo "[5] JWT 실행 스크립트 설치"
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+install -o root -g root -m 755 \
+  "$SCRIPT_DIR/run-app.sh" \
+  "$APP_DIR/run-app.sh"
+
+# 스크립트 문법 검사
+bash -n "$APP_DIR/run-app.sh"
+
+
+# ===== 6. JWT systemd 설정 =====
+echo "[6] JWT systemd 설정"
+
+mkdir -p /etc/systemd/system/genielibrary.service.d
+
+cat > /etc/systemd/system/genielibrary.service.d/jwt.conf <<'EOF'
+[Unit]
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=
+ExecStart=/opt/genielibrary/run-app.sh
+EOF
+
+systemctl daemon-reload
+
+
 echo "[완료] install.sh"
