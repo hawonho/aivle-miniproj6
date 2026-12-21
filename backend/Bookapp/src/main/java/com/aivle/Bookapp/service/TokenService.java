@@ -1,66 +1,94 @@
 package com.aivle.Bookapp.service;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.security.SecureRandom;
+import javax.crypto.SecretKey;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Date;
 
 @Service
 public class TokenService {
-    @Getter
-    @AllArgsConstructor
-    private static class TokenInfo{
-        private final Long userId;
-        private final Instant expireAt;
+
+    private final SecretKey secretKey;
+    private final long expiration;
+
+    // JWT 비밀키 및 만료 시간 설정
+    public TokenService(
+            @Value("${jwt.secret}") String secret,
+            @Value("${jwt.expiration}") long expiration
+    ) {
+        this.secretKey = Keys.hmacShaKeyFor(
+                Decoders.BASE64.decode(secret)
+        );
+        this.expiration = expiration;
     }
 
-    private final Map<String, TokenInfo> tokens = new ConcurrentHashMap<>();
-
-    private final SecureRandom random = new SecureRandom();
-
+    // JWT 토큰 생성
     public String createToken(Long userId) {
-        byte[] bytes = new byte[32];
-        random.nextBytes(bytes);
 
-        String token = Base64.getUrlEncoder()
-                .withoutPadding()
-                .encodeToString(bytes);
+        Instant now = Instant.now();
 
-        tokens.put(token, new TokenInfo(
-                userId,
-                Instant.now().plusSeconds(3600)
-        ));
-
-        return token;
+        return Jwts.builder()
+                .subject(String.valueOf(userId))
+                .issuedAt(Date.from(now))
+                .expiration(
+                        Date.from(now.plusSeconds(expiration))
+                )
+                .signWith(secretKey, Jwts.SIG.HS256)
+                .compact();
     }
 
+    // JWT 토큰 검증
     public Long validateToken(String authorization) {
+
         String token = extractToken(authorization);
-        TokenInfo info = tokens.get(token);
 
-        if(info == null || !Instant.now().isBefore(info.getExpireAt())){
-            tokens.remove(token);
+        try {
+            Claims claims = Jwts.parser()
+                    .verifyWith(secretKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
 
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "유효하지 않은 토큰입니다.");
+            return Long.valueOf(claims.getSubject());
+
+        } catch (JwtException | IllegalArgumentException e) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "유효하지 않거나 만료된 토큰입니다."
+            );
         }
-
-        return info.getUserId();
     }
 
+    // 로그아웃
     public void removeToken(String authorization) {
-        tokens.remove(extractToken(authorization));
+        validateToken(authorization);
+
+        // JWT는 서버에 저장하지 않으므로
+        // 프론트엔드에서 토큰을 삭제하여 로그아웃 처리
     }
 
+    // Authorization 헤더에서 토큰 추출
     private String extractToken(String authorization) {
-        if(authorization == null || !authorization.startsWith("Bearer")){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "인증 정보가 없습니다.");
+
+        if (authorization == null
+                || !authorization.startsWith("Bearer ")
+                || authorization.length() <= 7) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "인증 정보가 없습니다."
+            );
         }
 
         return authorization.substring(7);
