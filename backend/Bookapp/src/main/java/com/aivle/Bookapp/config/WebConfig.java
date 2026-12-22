@@ -22,7 +22,8 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 .allowedOrigins(
                         "http://localhost:5173",
-                        "https://d1354d0gfg99ux.cloudfront.net"
+                        "https://d1354d0gfg99ux.cloudfront.net",
+                        "https://genielibrary.kro.kr"
                 )
                 .allowedMethods(
                         "GET",
