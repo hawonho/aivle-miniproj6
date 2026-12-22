@@ -9,8 +9,8 @@ resources:
   - ingress.yaml
 images:
   - name: genie-backend
-    newName: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com/genie-backend
+    newName: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com/genie-eks-backend
     newTag: v1
   - name: genie-frontend
-    newName: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com/genie-frontend
+    newName: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com/genie-eks-frontend
     newTag: v1
