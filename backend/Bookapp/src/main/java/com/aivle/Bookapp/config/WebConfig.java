@@ -23,7 +23,8 @@ public class WebConfig implements WebMvcConfigurer {
                 .allowedOrigins(
                         "http://localhost:5173",
                         "https://d1354d0gfg99ux.cloudfront.net",
-                        "https://genielibrary.kro.kr"
+                        "https://genielibrary.kro.kr",
+                        "https://genielibrary.dpdns.org"
                 )
                 .allowedMethods(
                         "GET",
