@@ -1,0 +1,22 @@
+# AWS Load Balancer Controller 가 이 설정을 보고 ALB 를 만듦
+# /api 요청은 frontend 의 nginx 가 백엔드로 전달
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: genie
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: genie-frontend
+                port:
+                  number: 80
