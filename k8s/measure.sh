@@ -50,7 +50,7 @@ settle() {
   sleep 3
 }
 
-# 백그라운드에서 ALB 로 0.2초 간격 요청. 결과는 "시작시각 상태코드"
+# 백그라운드에서 로드 밸런서로 0.2초 간격 요청. 결과는 "시작시각 상태코드"
 PROBE_PID=""
 probe_start() {
   : > "$TMP/probe"
@@ -72,7 +72,7 @@ probe_result() {
 record() { echo "$1,$2,$3,$4,$5,$6" >> "$OUT"; }
 
 ORIG=$(kubectl get deployment/$APP -n $NS -o jsonpath='{.spec.replicas}')
-HOST=$(kubectl get ingress/genie -n $NS -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+HOST=$(kubectl get service/web -n $NS -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
 URL=${URL:-http://$HOST}
 
 cleanup() {

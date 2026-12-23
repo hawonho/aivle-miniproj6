@@ -2,3 +2,5 @@
 *.sh         text eol=lf
 appspec.yml  text eol=lf
 buildspec.yml text eol=lf
+buildspec-eks.yml text eol=lf
+k8s/*.yaml  text eol=lf

@@ -1,13 +1,22 @@
+# EKS 실행 설정 (교안: k8s/deploy.yaml)
+# IMAGE_TAG 는 buildspec-eks.yml 이 커밋 번호로 바꿔 파이프라인의 배포 단계에 넘김
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: genie
+---
 # Pod Identity 연결(네임스페이스 genie / 서비스 계정 genie-backend)로 S3 권한을 받음
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: genie-backend
+  namespace: genie
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: genie-backend
+  namespace: genie
 data:
   SPRING_PROFILES_ACTIVE: prod
   DB_HOST: genie-eks-db.czqb4x9zq3oq.ap-northeast-2.rds.amazonaws.com
@@ -17,9 +26,9 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: genie-backend
+  namespace: genie
 spec:
-  # 첫 배포 때 테이블을 동시에 만들지 않도록 1개로 시작. 정상 확인 후 2로 늘리기
-  replicas: 1
+  replicas: 2
   selector:
     matchLabels:
       app: genie-backend
@@ -31,8 +40,7 @@ spec:
       serviceAccountName: genie-backend
       containers:
         - name: backend
-          image: genie-backend
-          imagePullPolicy: Always
+          image: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com/genie-eks-backend:IMAGE_TAG
           ports:
             - containerPort: 8080
           envFrom:
@@ -75,9 +83,58 @@ apiVersion: v1
 kind: Service
 metadata:
   name: genie-backend
+  namespace: genie
 spec:
   selector:
     app: genie-backend
   ports:
     - port: 8080
       targetPort: 8080
+---
+# 화면(nginx). /api 요청은 nginx 가 genie-backend 로 전달
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: genie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com/genie-eks-frontend:IMAGE_TAG
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+---
+# 외부 접속 주소. 로드 밸런서가 자동으로 생성됨
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: genie
+  annotations:
+    # 없으면 인터넷에서 접속할 수 없는 내부용으로 만들어질 수 있음
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - port: 80

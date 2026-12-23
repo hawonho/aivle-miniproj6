@@ -1,0 +1,31 @@
+# EKS 파이프라인 전용. 기존 EC2 파이프라인은 buildspec.yml 을 그대로 사용
+# CodeBuild 프로젝트에 '권한 있음(privileged)' 체크와 ECR 권한이 필요
+version: 0.2
+
+env:
+  variables:
+    REGISTRY: 416225317325.dkr.ecr.ap-northeast-2.amazonaws.com
+
+phases:
+  pre_build:
+    commands:
+      - IMAGE_TAG=$(echo "$CODEBUILD_RESOLVED_SOURCE_VERSION" | cut -c1-7)
+      - echo "Image tag is $IMAGE_TAG"
+      - aws ecr get-login-password --region ap-northeast-2 | docker login --username AWS --password-stdin "$REGISTRY"
+
+  build:
+    on-failure: ABORT
+    commands:
+      - docker build -t "$REGISTRY/genie-eks-backend:$IMAGE_TAG" backend/Bookapp
+      - docker build -t "$REGISTRY/genie-eks-frontend:$IMAGE_TAG" frontend
+
+  post_build:
+    commands:
+      - docker push "$REGISTRY/genie-eks-backend:$IMAGE_TAG"
+      - docker push "$REGISTRY/genie-eks-frontend:$IMAGE_TAG"
+      - sed -i "s/:IMAGE_TAG/:$IMAGE_TAG/" k8s/deploy.yaml
+      - grep "image:" k8s/deploy.yaml
+
+artifacts:
+  files:
+    - k8s/deploy.yaml
